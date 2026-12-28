@@ -1,16 +1,78 @@
-# React + Vite
+# 🗳️ VoteSystem — Online Voting Management System
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A web-based voting management system designed to simplify and streamline the election process through a digital platform.
 
-Currently, two official plugins are available:
+## 🚀 Features
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- User authentication and login
+- Digital voting interface
+- Election and candidate management
+- Vote recording and management
+- Admin dashboard
+- Database-backed data storage
 
-## React Compiler
+## 🛠️ Tech Stack
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+**Frontend**
+- React.js
+- Vite
+- CSS
 
-## Expanding the ESLint configuration
+**Backend**
+- Node.js
+- Express.js
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+**Database**
+- MySQL
+
+## 📁 Project Structure
+
+```text
+VoteSystem/
+├── frontend/
+├── backend/
+├── README.md
+└── .gitignore
+```
+
+## ⚙️ Installation & Setup
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/Diya610/VoteSystem.git
+cd VoteSystem
+```
+
+### 2. Setup Frontend
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+### 3. Setup Backend
+
+Open another terminal:
+
+```bash
+cd backend
+npm install
+```
+
+Configure the required environment variables before starting the backend.
+
+## 🔐 Environment Variables
+
+Configure your database credentials and API URL using environment variables. Never commit passwords, API keys, or other secrets.
+
+## 👩‍💻 Author
+
+**Diya Nambiar**
+
+- GitHub: [@Diya610](https://github.com/Diya610)
+
+---
+
+*VoteSystem — Making digital voting simpler.*
