@@ -73,7 +73,7 @@ Configure your database credentials and API URL using environment variables. Nev
 
 - GitHub: [@Diya610](https://github.com/Diya610)
 
-  **Hrishitha Chandhana**
+**Hrishitha Chandhana**
 - Github: [@Hrishitha-chandana](https://github.com/Hrishitha-chandana)
 
 ---
