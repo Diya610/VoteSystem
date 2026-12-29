@@ -114,11 +114,9 @@ app.get('/positions', async (req, res) => {
 // Get Results
 app.get('/results', async (req, res) => {
   try {
-    const [rows] = await pool.execute(`
-      SELECT candidate_id, COUNT(*) AS votes
-      FROM votes
-      GROUP BY candidate_id
-    `);
+    const [rows] = await pool.execute(
+      'SELECT candidate_id, COUNT(*) AS votes FROM votes GROUP BY candidate_id'
+    );
     res.json(rows);
   } catch (error) {
     console.error(error);
