@@ -1,3 +1,4 @@
+```javascript
 const express = require('express');
 const cors = require('cors');
 const mysql = require('mysql2/promise');
@@ -5,14 +6,13 @@ const bcrypt = require('bcryptjs');
 const crypto = require('crypto');
 
 const app = express();
-const PORT = 5000;
+const PORT = process.env.PORT || 5000;
 
 app.use(cors());
 app.use(express.json());
 
-// MySQL Connection Pool to 'votesystem'
+// MySQL Connection Pool
 const pool = mysql.createPool({
- const pool = mysql.createPool({
   host: process.env.MYSQLHOST,
   user: process.env.MYSQLUSER,
   password: process.env.MYSQLPASSWORD,
@@ -22,11 +22,11 @@ const pool = mysql.createPool({
   connectionLimit: 10,
   queueLimit: 0
 });
-});
 
+// Test MySQL Connection
 pool.getConnection()
   .then(connection => {
-    console.log('Connected to existing MySQL Database (votesystem)!');
+    console.log('Connected to Railway MySQL Database!');
     connection.release();
   })
   .catch(err => {
@@ -35,28 +35,45 @@ pool.getConnection()
 
 // --- API ENDPOINTS ---
 
+// Login
 app.post('/login', async (req, res) => {
   try {
     const { username, voter_id, password, role } = req.body;
 
     if (role === 'admin' || username) {
-      const [rows] = await pool.execute('SELECT * FROM admin WHERE username = ?', [username]);
+      const [rows] = await pool.execute(
+        'SELECT * FROM admin WHERE username = ?',
+        [username]
+      );
+
       if (rows.length > 0) {
         const admin = rows[0];
-        // Hash the input password using MD5 to compare with DB
         const hashedInput = crypto.createHash('md5').update(password).digest('hex');
+
         if (hashedInput === admin.password) {
-          return res.json({ message: 'Login successful', user: admin, role: 'admin' });
+          return res.json({
+            message: 'Login successful',
+            user: admin,
+            role: 'admin'
+          });
         }
       }
     } else if (role === 'voter' || voter_id) {
-      const [rows] = await pool.execute('SELECT * FROM voters WHERE voters_id = ?', [voter_id]);
+      const [rows] = await pool.execute(
+        'SELECT * FROM voters WHERE voters_id = ?',
+        [voter_id]
+      );
+
       if (rows.length > 0) {
         const voter = rows[0];
-        // Compare bcrypt password
         const isMatch = await bcrypt.compare(password, voter.password);
+
         if (isMatch) {
-          return res.json({ message: 'Login successful', user: voter, role: 'voter' });
+          return res.json({
+            message: 'Login successful',
+            user: voter,
+            role: 'voter'
+          });
         }
       }
     }
@@ -64,57 +81,71 @@ app.post('/login', async (req, res) => {
     res.status(401).json({ message: 'Invalid credentials' });
   } catch (error) {
     console.error(error);
-    res.status(500).json({ message: 'Server error during login: ' + error.message });
+    res.status(500).json({
+      message: 'Server error during login: ' + error.message
+    });
   }
 });
 
+// Get Candidates
 app.get('/candidates', async (req, res) => {
   try {
     const [rows] = await pool.execute('SELECT * FROM candidates');
     res.json(rows);
   } catch (error) {
+    console.error(error);
     res.status(500).json({ message: 'Failed to fetch candidates' });
   }
 });
 
+// Get Positions
 app.get('/positions', async (req, res) => {
   try {
-    const [rows] = await pool.execute('SELECT * FROM positions ORDER BY priority ASC');
+    const [rows] = await pool.execute(
+      'SELECT * FROM positions ORDER BY priority ASC'
+    );
     res.json(rows);
   } catch (error) {
+    console.error(error);
     res.status(500).json({ message: 'Failed to fetch positions' });
   }
 });
 
+// Get Results
 app.get('/results', async (req, res) => {
   try {
     const [rows] = await pool.execute(`
-      SELECT candidate_id, COUNT(*) as votes 
-      FROM votes 
+      SELECT candidate_id, COUNT(*) AS votes
+      FROM votes
       GROUP BY candidate_id
     `);
     res.json(rows);
   } catch (error) {
+    console.error(error);
     res.status(500).json({ message: 'Failed to fetch results' });
   }
 });
 
+// Cast Vote
 app.post('/vote', async (req, res) => {
   try {
     const { voter_id, candidate_id, position_id } = req.body;
 
     if (!voter_id || !candidate_id || !position_id) {
-      return res.status(400).json({ message: 'Missing voting details' });
+      return res.status(400).json({
+        message: 'Missing voting details'
+      });
     }
 
-    // Check for duplicate vote manually since the schema doesn't have a unique constraint
     const [existing] = await pool.execute(
       'SELECT id FROM votes WHERE voters_id = ? AND position_id = ?',
       [voter_id, position_id]
     );
 
     if (existing.length > 0) {
-      return res.status(400).json({ message: 'You have already voted for this position' });
+      return res.status(400).json({
+        message: 'You have already voted for this position'
+      });
     }
 
     await pool.execute(
@@ -125,94 +156,138 @@ app.post('/vote', async (req, res) => {
     res.json({ message: 'Vote successfully cast' });
   } catch (error) {
     console.error(error);
-    res.status(500).json({ message: 'Server error while voting' });
+    res.status(500).json({
+      message: 'Server error while voting'
+    });
   }
 });
 
+// Create Voter
 app.post('/voters', async (req, res) => {
   try {
     const { voters_id, password, firstname, lastname } = req.body;
-    
+
     if (!voters_id || !password || !firstname || !lastname) {
-      return res.status(400).json({ message: 'All fields are required' });
+      return res.status(400).json({
+        message: 'All fields are required'
+      });
     }
 
-    // Check if voter ID already exists
-    const [existing] = await pool.execute('SELECT id FROM voters WHERE voters_id = ?', [voters_id]);
+    const [existing] = await pool.execute(
+      'SELECT id FROM voters WHERE voters_id = ?',
+      [voters_id]
+    );
+
     if (existing.length > 0) {
-      return res.status(400).json({ message: 'Voter ID already exists' });
+      return res.status(400).json({
+        message: 'Voter ID already exists'
+      });
     }
 
-    // Hash the password
     const salt = await bcrypt.genSalt(10);
     const hashedPassword = await bcrypt.hash(password, salt);
 
-    // Insert new voter
     const [result] = await pool.execute(
       "INSERT INTO voters (voters_id, password, firstname, lastname, photo, vpass) VALUES (?, ?, ?, ?, '', '')",
       [voters_id, hashedPassword, firstname, lastname]
     );
 
-    res.json({ message: 'Voter created successfully', id: result.insertId });
+    res.json({
+      message: 'Voter created successfully',
+      id: result.insertId
+    });
   } catch (error) {
     console.error(error);
-    res.status(500).json({ message: 'Failed to create voter: ' + error.message });
+    res.status(500).json({
+      message: 'Failed to create voter: ' + error.message
+    });
   }
 });
 
+// Get Voters
 app.get('/voters', async (req, res) => {
   try {
-    const [rows] = await pool.execute('SELECT id, voters_id, firstname, lastname FROM voters');
+    const [rows] = await pool.execute(
+      'SELECT id, voters_id, firstname, lastname FROM voters'
+    );
     res.json(rows);
   } catch (error) {
+    console.error(error);
     res.status(500).json({ message: 'Failed to fetch voters' });
   }
 });
 
+// Get Votes by Voter
 app.get('/voters/:id/votes', async (req, res) => {
   try {
     const voterId = req.params.id;
+
     const [rows] = await pool.execute(`
-      SELECT v.id as vote_id, p.description as position_name, c.firstname, c.lastname, p.id as position_id, c.id as candidate_id
+      SELECT
+        v.id AS vote_id,
+        p.description AS position_name,
+        c.firstname,
+        c.lastname,
+        p.id AS position_id,
+        c.id AS candidate_id
       FROM votes v
       JOIN positions p ON v.position_id = p.id
       JOIN candidates c ON v.candidate_id = c.id
       WHERE v.voters_id = ?
     `, [voterId]);
+
     res.json(rows);
   } catch (error) {
     console.error(error);
-    res.status(500).json({ message: 'Failed to fetch voter votes' });
+    res.status(500).json({
+      message: 'Failed to fetch voter votes'
+    });
   }
 });
 
+// Add Candidate
 app.post('/candidates', async (req, res) => {
   try {
     const { firstname, lastname, platform, position_id } = req.body;
 
-    // photo is required by schema, provide a default
     const [result] = await pool.execute(
       "INSERT INTO candidates (firstname, lastname, platform, position_id, photo) VALUES (?, ?, ?, ?, 'default.png')",
       [firstname, lastname, platform || '', position_id]
     );
 
-    res.json({ message: 'Candidate added successfully', candidate_id: result.insertId });
+    res.json({
+      message: 'Candidate added successfully',
+      candidate_id: result.insertId
+    });
   } catch (error) {
     console.error(error);
-    res.status(500).json({ message: 'Failed to add candidate' });
+    res.status(500).json({
+      message: 'Failed to add candidate'
+    });
   }
 });
 
+// Delete Candidate
 app.delete('/candidates/:id', async (req, res) => {
   try {
     const candidateId = req.params.id;
-    await pool.execute('DELETE FROM candidates WHERE id = ?', [candidateId]);
+
+    await pool.execute(
+      'DELETE FROM candidates WHERE id = ?',
+      [candidateId]
+    );
+
     res.json({ message: 'Candidate deleted successfully' });
   } catch (error) {
-    res.status(500).json({ message: 'Failed to delete candidate' });
+    console.error(error);
+    res.status(500).json({
+      message: 'Failed to delete candidate'
+    });
   }
 });
 
+// Start Server
 app.listen(PORT, () => {
-  console.log(`Backend server is running on http://localhost:${PORT}`);
+  console.log(`Backend server is running on port ${PORT}`);
 });
+```
