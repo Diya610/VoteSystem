@@ -12,13 +12,16 @@ app.use(express.json());
 
 // MySQL Connection Pool to 'votesystem'
 const pool = mysql.createPool({
-  host: 'localhost',
-  user: 'root',
-  password: 'Hrishi_08',
-  database: 'votesystem',
+ const pool = mysql.createPool({
+  host: process.env.MYSQLHOST,
+  user: process.env.MYSQLUSER,
+  password: process.env.MYSQLPASSWORD,
+  database: process.env.MYSQLDATABASE,
+  port: Number(process.env.MYSQLPORT),
   waitForConnections: true,
   connectionLimit: 10,
   queueLimit: 0
+});
 });
 
 pool.getConnection()
