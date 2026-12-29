@@ -277,6 +277,7 @@ app.delete('/candidates/:id', async (req, res) => {
 
 // Start Server
 app.listen(PORT, () => {
-  console.log(`Backend server is running on port ${PORT}`);
+  
+  console.log("Backend server is running on port " + PORT);
 });
 ```
