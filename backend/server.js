@@ -220,19 +220,10 @@ app.get('/voters/:id/votes', async (req, res) => {
   try {
     const voterId = req.params.id;
 
-    const [rows] = await pool.execute(`
-      SELECT
-        v.id AS vote_id,
-        p.description AS position_name,
-        c.firstname,
-        c.lastname,
-        p.id AS position_id,
-        c.id AS candidate_id
-      FROM votes v
-      JOIN positions p ON v.position_id = p.id
-      JOIN candidates c ON v.candidate_id = c.id
-      WHERE v.voters_id = ?
-    `, [voterId]);
+    const [rows] = await pool.execute(
+      'SELECT v.id AS vote_id, p.description AS position_name, c.firstname, c.lastname, p.id AS position_id, c.id AS candidate_id FROM votes v JOIN positions p ON v.position_id = p.id JOIN candidates c ON v.candidate_id = c.id WHERE v.voters_id = ?',
+      [voterId]
+    );
 
     res.json(rows);
   } catch (error) {
