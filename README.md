@@ -2,6 +2,17 @@
 
 A web-based voting management system designed to simplify and streamline the election process through a digital platform.
 
+## 🚀 Live Demo
+
+**Frontend:** https://vote-system-nine.vercel.app
+
+**Backend API:** https://votesystem-production-79c65e36.up.railway.app
+
+**Test Admin Login:**
+- Username: `admin`
+- Password: `admin123`
+
+> Demo credentials are for testing purposes only. Do not use these credentials for a real election.
 ## 🚀 Features
 
 - User authentication and login
