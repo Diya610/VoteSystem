@@ -124,7 +124,8 @@ app.get('/results', async (req, res) => {
   }
 });
 
-// Cast Vote
+
+ // Cast Vote
 app.post('/vote', async (req, res) => {
   try {
     const { voter_id, candidate_id, position_id } = req.body;
@@ -135,9 +136,23 @@ app.post('/vote', async (req, res) => {
       });
     }
 
+    // Convert database row ID to the actual voter ID (e.g. 1 -> V101)
+    const [voters] = await pool.execute(
+      'SELECT voters_id FROM voters WHERE id = ? OR voters_id = ? LIMIT 1',
+      [voter_id, String(voter_id)]
+    );
+
+    if (voters.length === 0) {
+      return res.status(404).json({
+        message: 'Voter not found'
+      });
+    }
+
+    const actualVoterId = voters[0].voters_id;
+
     const [existing] = await pool.execute(
       'SELECT id FROM votes WHERE voters_id = ? AND position_id = ?',
-      [voter_id, position_id]
+      [actualVoterId, position_id]
     );
 
     if (existing.length > 0) {
@@ -148,17 +163,19 @@ app.post('/vote', async (req, res) => {
 
     await pool.execute(
       'INSERT INTO votes (voters_id, candidate_id, position_id) VALUES (?, ?, ?)',
-      [voter_id, candidate_id, position_id]
+      [actualVoterId, candidate_id, position_id]
     );
 
     res.json({ message: 'Vote successfully cast' });
+
   } catch (error) {
-    console.error(error);
+    console.error('Voting error:', error);
     res.status(500).json({
       message: 'Server error while voting'
     });
   }
 });
+
 
 // Create Voter
 app.post('/voters', async (req, res) => {
